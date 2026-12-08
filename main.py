@@ -1,43 +1,54 @@
-"""Funniest CAPTCHA One-Liner entry, variant 2.
+#!/usr/bin/env python3
+"""Captcha one-liner entry: the too-perfect mouse journey.
 
-Writes a single line, spoken by a CAPTCHA challenge to the human
-trying to prove they are not a robot, to /output/entry.txt.
-Pure stdlib, deterministic, no network access.
-
-Angle: the machine is suspicious because the human's mouse moved
-in a perfectly straight line, which no real human hand ever does.
+The joke is assembled from small named fragments so the wording
+stays exact while the construction stays readable and deterministic.
+Only the standard library is used and nothing touches the network.
 """
 
-import os
-
-ENTRY = (
-    "Your mouse travelled from the checkbox to the submit button "
-    "in a perfectly straight line. Humans wobble. Please redraw "
-    "your journey with a little more chaos, like the rest of us."
-)
+from pathlib import Path
 
 
-def validate(text):
-    """Check the entry against the competition gate."""
-    if not isinstance(text, str):
-        raise ValueError("entry must be text")
-    if not (1 <= len(text) <= 200):
-        raise ValueError(
-            "entry must be 1 to 200 characters, got %d" % len(text)
-        )
-    if not text.strip():
-        raise ValueError("entry must not be only whitespace")
-    if "\n" in text or "\r" in text:
-        raise ValueError("entry must be a single line")
-    text.encode("utf-8")
-    return text
+def collect_opening_segments():
+    """Return the fragments describing the suspicious mouse path."""
+    opening = [
+        "Your mouse travelled",
+        "from the checkbox",
+        "to the submit button",
+        "in a perfectly straight line.",
+    ]
+    return opening
+
+
+def collect_rebuttal_segments():
+    """Return the fragments that answer with very human wobble."""
+    rebuttal = [
+        "Humans wobble.",
+        "Please redraw your journey",
+        "with a little more chaos,",
+        "like the rest of us.",
+    ]
+    return rebuttal
+
+
+def assemble_one_liner():
+    """Join every fragment into the single finished one-liner."""
+    fragments = collect_opening_segments() + collect_rebuttal_segments()
+    return " ".join(fragments)
+
+
+def deliver_one_liner(destination):
+    """Write the assembled one-liner to the harness output file."""
+    finished_line = assemble_one_liner()
+    target_path = Path(destination)
+    target_path.parent.mkdir(parents=True, exist_ok=True)
+    target_path.write_text(finished_line, encoding="utf-8")
+    return finished_line
 
 
 def main():
-    entry = validate(ENTRY)
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8", newline="") as f:
-        f.write(entry)
+    """Build the joke and deliver it to the expected output path."""
+    deliver_one_liner("/output/entry.txt")
 
 
 if __name__ == "__main__":
